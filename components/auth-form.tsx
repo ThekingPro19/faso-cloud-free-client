@@ -74,8 +74,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       } else if (mode === 'login') {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
         if (authError) throw authError
-        router.push('/dashboard')
-        router.refresh()
+        window.location.assign(new URLSearchParams(window.location.search).get('next') === '/finance' ? '/finance' : '/dashboard')
       } else if (mode === 'forgot') {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: callbackUrl('/reset-password')})
         if (authError) throw authError
