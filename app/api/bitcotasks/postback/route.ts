@@ -18,6 +18,9 @@ export async function POST(req: Request) {
   if(!key)return reply(503,{error:"configuration"});
   try {
     const upstream=await fetch("https://okzxgwnkhrdsoygtnmcc.supabase.co/functions/v1/bitcotasks-sim-postback",{method:"POST",headers:{"Content-Type":"application/json",apikey:key,Authorization:"Bearer "+key,"x-sim-timestamp":stamp,"x-sim-signature":sig},body:raw,redirect:"error",cache:"no-store",signal:AbortSignal.timeout(10000)});
-    return reply(upstream.ok?200:upstream.status,{simulation:true,accepted:upstream.ok});
+    if(!upstream.ok)return reply(upstream.status,{simulation:true,accepted:false});
+    const b=await upstream.json();
+    if(b.simulation!==true || b.real_payments!==false || typeof b.duplicate!=="boolean" || !Number.isSafeInteger(b.user_units) || !Number.isSafeInteger(b.platform_units))return reply(502,{error:"unexpected_simulation_response"});
+    return reply(200,{simulation:true,accepted:true,real_payments:false,duplicate:b.duplicate,user_units:b.user_units,platform_units:b.platform_units});
   } catch {return reply(503,{error:"upstream_unavailable"});}
 }
