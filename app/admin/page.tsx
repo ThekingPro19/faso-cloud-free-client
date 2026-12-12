@@ -5,6 +5,8 @@ export default async function AdminPage() {
  const supabase = await createClient()
  const {data:{user}} = await supabase.auth.getUser()
  if (!user) redirect('/login')
+ const {data: assurance,error: assuranceError} = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+ if(assuranceError || assurance?.currentLevel !== 'aal2') redirect('/admin/mfa')
  const {data,error} = await supabase.rpc('simulation_admin_stats')
  if(error || !data) return <main style={{padding:32}}><h1>Accès indisponible</h1><p>Autorisation administrateur simulation requise.</p><a href="/dashboard">Retour</a></main>
  const items = [['Portefeuilles simulés',data.wallets],['Solde de base fictif (USDT)',(Number(data.balance_micro)/1000000).toFixed(6)],['Transactions simulées',data.transactions],['BitcoTasks — événements valides',data.bitcotasks],['ayeT-Studios — événements valides',data.ayet],['Réserve BitcoTasks (unités test)',data.bitcotasks_reserve],['Réserve ayeT (unités test)',data.ayet_reserve]]
